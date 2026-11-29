@@ -114,6 +114,12 @@ test("Codex installs the package and discovers every skill without parser errors
     const expected = readdirSync(join(root, "pstack/skills")).map((name) => `pstack:${name}`).sort();
     assert.deepEqual(actual.map((skill) => skill.name).sort(), expected);
     assert.ok(actual.every((skill) => skill.enabled));
+
+    const poteto = actual.find((skill) => skill.name === "pstack:poteto-mode");
+    const skillDir = dirname(poteto.path);
+    assert.match(readFileSync(poteto.path, "utf8"), /^# Poteto mode$/m);
+    assert.match(readFileSync(join(skillDir, "../../docs/harness/codex.md"), "utf8"), /^# pstack in Codex$/m);
+    assert.match(readFileSync(join(skillDir, "playbooks/autonomous-run.md"), "utf8"), /^### Autonomous run$/m);
   } finally {
     if (server && server.exitCode === null) {
       await new Promise((resolve) => {
