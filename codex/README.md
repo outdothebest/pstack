@@ -4,14 +4,16 @@ Codex adaptation of Lauren Tan's [pstack](https://github.com/cursor/plugins/tree
 
 ## Install
 
-Requires a Codex version with `codex plugin` (validated with CLI 0.169.0):
+In a Codex CLI with `codex plugin` support, register the marketplace and install pstack.
 
 ```sh
 codex plugin marketplace add outdothebest/pstack
 codex plugin add pstack@outdothebest-pstack
 ```
 
-For a local checkout, register its absolute root path instead of the GitHub slug. In the desktop app, use the plugin marketplace import for the same repository. Start a new chat after installation and check that pstack appears in the skill catalog. Use the names shown there if the client prefixes skills with the plugin name.
+For a local checkout, pass its absolute repository root to `codex plugin marketplace add`. In Codex in the ChatGPT desktop app, open the local checkout as a project, restart the app so it loads the repo's marketplace, and select `outdothebest-pstack` in the Plugins Directory. Install and enable `pstack` there. See the [OpenAI guide to local marketplaces](https://developers.openai.com/plugins/build/plugins#how-local-marketplaces-work).
+
+After installation, start a new chat. Type `$` and select `pstack:poteto-mode` from the skill picker. Use the name shown by your client if its picker displays a different name.
 
 ```text
 $setup-pstack
@@ -20,6 +22,16 @@ $poteto-help which workflow fits this task?
 ```
 
 Most skills retain upstream's explicit invocation policy. `setup-pstack` retains automatic discovery. A workflow can still read another bundled skill directly. Codex's `agents/openai.yaml` records the policy; Cursor frontmatter fields are removed.
+
+## If the skill is missing
+
+1. Check the client that owns the chat. In CLI, run `codex --version` and `codex plugin --help`. If the plugin command is unavailable, update Codex to a version with plugin support. In desktop, check the app version and whether the project's marketplace appears in the Plugins Directory. For a remote or managed session, check plugin availability in that environment.
+2. In CLI, run `codex plugin marketplace list`. If `outdothebest-pstack` is missing, register it using the install command above. If registration fails, record the command error and check Git access to the repo. You can also register a local checkout that contains `.agents/plugins/marketplace.json` and `harness/pstack-codex/`.
+3. Run `codex plugin list --marketplace outdothebest-pstack` and look for `pstack@outdothebest-pstack` with status `installed, enabled`. If it is missing or uninstalled, check that the marketplace points to the intended checkout or Git snapshot, then run the install command. If it is disabled, enable it in the client's plugin management UI or check any applicable plugin policy.
+4. Start a new chat after enabling the plugin, even if the skill picker updated in an open chat. If the skill is still missing, restart the client and try a fresh chat from the intended project. In that chat, select `pstack:poteto-mode` and ask it to read the Codex adapter and the [autonomous-run playbook](skills/poteto-mode/playbooks/autonomous-run.md) and report their headings. The expected headings are `pstack in Codex` and `Autonomous run`.
+5. If this still fails, report the client and version, the marketplace and plugin status, whether a fresh chat shows the skill, and the error or failed file read. Redact credentials and private paths.
+
+On Linux, Codex CLI 0.169.0 and 0.172.0 both installed pstack from a local checkout. GitHub installation also passed on 0.172.0. App Server listed zero pstack skills before installation and 58 afterward. A local model-request probe confirmed that `$poteto-mode` loaded the skill body in a new chat. A chat opened before installation could list the new skill but still failed to load its body. The installed Codex adapter and playbook were both readable at their bundled paths. The original macOS desktop chat's version, installation status, and refresh behavior remain unverified.
 
 ## What changes in Codex
 
